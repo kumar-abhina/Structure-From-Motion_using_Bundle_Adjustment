@@ -640,7 +640,7 @@ class SFM_LOOP(object):
             )
 
 if __name__=="__main__":
-    data_path = "/home/abhinav/Desktop/HW4/buddha_images"
+    data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "buddha_images")
     sfm = SFM_LOOP(data_path, descriptor_name="SIFT", num_features=1000, matcher="BFMatcher", show_matches=True, 
               use_BA=True, plot_matching=False)
     sfm.main()
