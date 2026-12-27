@@ -54,6 +54,46 @@ Errors add up from photo to photo, because each pose depends on the ones before 
 
 In the code this is a factor graph. Every camera pose and every point is a variable, and every observation is a projection factor with $\sigma$ = 10 px. A prior on the first camera and one on the first point fix the position and the scale, which photos alone can't give. GTSAM solves the problem with the Levenberg-Marquardt method.
 
+## Dense point cloud
+
+![Original sparse cloud, a depth sweep with the original cameras, and a depth sweep with the new cameras](Results/dense_comparison.jpg)
+
+The pipeline above gives about 1,100 points. A second version in [`dense/`](dense) uses the same 24 photos and gives 1.7 million. It has two new steps:
+
+1. **Better cameras.** Every pair of photos is matched, not only neighbors. The first pair is chosen for a real change of viewpoint (photos 17 and 21, 11.9° apart; photos 1 and 2 are only 0.07° apart). Bundle adjustment also estimates the focal length, uses a robust loss, and bad matches are removed.
+2. **Plane sweep.** For every photo, 160 depths in 5 directions are tested against up to 6 other photos. A point is kept only if at least three other photos agree on its position.
+
+The sweep needs accurate cameras: with the original ones, only 3.7% of the scored pixels survive this check, and with the new ones 66.3%.
+
+![The dense cloud from four directions](Results/dense_views.jpg)
+
+| | Original | New | COLMAP (reference) |
+|---|---|---|---|
+| Sparse points | 1,166 | 2,125 | 2,517 |
+| Photos per point | 2.5 | 4.6 | 5.0 |
+| Focal length | 1,500 px, fixed | 1,691 px | 1,698 px |
+| RMS reprojection error | 2.97 px | 0.92 px | |
+| Largest camera rotation difference from COLMAP | 23° | 0.1° | |
+| Dense points | 115,104 | 1,696,611 | not run |
+
+The original pipeline gives slightly different numbers in every setup, so its RMS error here differs from the table at the top. The new 0.92 px is measured after matches above 2.5 px were removed.
+
+### How the original pipeline differs from COLMAP
+
+[COLMAP](https://colmap.github.io/tutorial.html) is a widely used open-source tool for the same job. The building blocks are the same: SIFT, a ratio test, RANSAC, PnP, triangulation and bundle adjustment. COLMAP collects more evidence and corrects itself more often.
+
+| Step | `SFM_main.py` | COLMAP |
+|---|---|---|
+| Matching | Each photo with the next one | All pairs of photos |
+| First pair | Always photos 1 and 2 | Searches for a pair with a wide angle |
+| Next photo | In file order | The one that can be placed best |
+| Camera model | Focal length fixed at a guess | Focal length and distortion are refined |
+| Bundle adjustment | Once, at the end | After each photo and as the model grows |
+| Wrong matches | Stay in | Removed again and again |
+| Dense cloud | None (added here as a plane sweep) | PatchMatch stereo |
+
+COLMAP was run only for its sparse step and is a reference, not ground truth. The dense cloud has holes on the smooth cheeks and the shelf, where there is little texture, and a thin pale fringe on some edges. The back of the statue was never photographed.
+
 ## Run it
 
 ```bash
@@ -65,6 +105,8 @@ The script opens the matches and the plots one after another. Close each window 
 
 ## Limitations
 
+These are the limits of `SFM_main.py`. The version in [`dense/`](dense) addresses all of them except the arbitrary scale.
+
 - **The camera matrix is a guess.** The focal length is set to 1,500 px and is not calibrated, so the shape can be distorted.
 - **The scale is arbitrary.** The axes in the plots are not in meters.
 - **Wrong matches stay in.** The projection factors have no robust loss, so a few outliers pull on the result.
@@ -75,4 +117,5 @@ The script opens the matches and the plots one after another. Close each window 
 - `SFM_main.py`: the whole pipeline
 - `SFM_main.ipynb`: the notebook version
 - `buddha_images/`: the 24 photos
+- `dense/`: better cameras and the dense point cloud
 - `Results/`: the plots

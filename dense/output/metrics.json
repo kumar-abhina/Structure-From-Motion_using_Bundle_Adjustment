@@ -1,0 +1,37 @@
+{
+ "sparse_before_ba": {
+  "points": 1166,
+  "photos_per_point": 2.5385934819897082,
+  "focal_px": 1500.0,
+  "reprojection_rms_px": 9.842469846495323,
+  "rotation_mean_deg": 25.59721186968706,
+  "rotation_max_deg": 50.14409719036707,
+  "position_mean_pct_of_camera_spread": 21.94441850849468,
+  "position_max_pct": 40.669509965877936
+ },
+ "sparse_after_ba": {
+  "points": 1166,
+  "photos_per_point": 2.5385934819897082,
+  "focal_px": 1500.0,
+  "reprojection_rms_px": 2.972881386251901,
+  "rotation_mean_deg": 11.968359158969841,
+  "rotation_max_deg": 23.06268809384009,
+  "position_mean_pct_of_camera_spread": 21.840208929291506,
+  "position_max_pct": 47.799055917516526
+ },
+ "sparse_multipair": {
+  "points": 2125,
+  "photos_per_point": 4.585411764705882,
+  "focal_px": 1690.9779995154777,
+  "reprojection_rms_px": 0.9187167040418607,
+  "rotation_mean_deg": 0.05814908129620582,
+  "rotation_max_deg": 0.10167179394828814,
+  "position_mean_pct_of_camera_spread": 0.11160430466310967,
+  "position_max_pct": 0.3044430999335264
+ },
+ "colmap": {
+  "points": 2517,
+  "photos_per_point": 4.954310687326182,
+  "focal_px": 1697.9398197560206
+ }
+}
