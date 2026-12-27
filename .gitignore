@@ -1,0 +1,5 @@
+__pycache__/
+/dense/output/*.ply
+!/dense/output/dense_300k.ply
+/dense/output/*_depth.npz
+/dense/output/view_*.png

@@ -1,0 +1,8 @@
+gtsam
+opencv-python<5
+numpy<2
+matplotlib
+open3d
+torch
+# only for the reference cameras in colmap_sparse.py
+pycolmap
